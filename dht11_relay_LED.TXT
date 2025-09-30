@@ -1,0 +1,41 @@
+#include <ESP8266WiFi.h>
+#include <DHT.h>
+
+#define DHTPIN D4  // DHT11 Data Pin
+#define DHTTYPE DHT11
+#define RELAY_PIN D1  // GPIO5 - Connected to relay module
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+    Serial.begin(115200);
+    pinMode(RELAY_PIN, OUTPUT);
+    digitalWrite(RELAY_PIN, HIGH);  // Set relay OFF (for active-low relays)
+    dht.begin();
+}
+
+void loop() {
+    float temperature = dht.readTemperature();  
+
+    // Check if sensor reading is valid
+    if (isnan(temperature)) {  
+        Serial.println("Failed to read from DHT sensor!");  
+        return;  // Skip loop if reading is invalid  
+    }
+
+    Serial.print("Temperature: ");
+    Serial.println(temperature);
+
+    if (temperature > 26) {
+        Serial.println("LED ON");
+        digitalWrite(RELAY_PIN, LOW);  // Relay ON (LED ON for active-low)
+        // delay(500);
+        // digitalWrite(RELAY_PIN, HIGH); // Relay OFF (LED OFF for active-low)
+        // delay(500);
+    } else {
+        Serial.println("LED OFF");
+        digitalWrite(RELAY_PIN, HIGH);  // Keep relay OFF (for active-low relays)
+    }
+
+    delay(2000);  // Delay before next reading
+}
